@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карта на кампанията</title>
+<meta name="claude:search" content="Работен инструмент на български за изграждане на продаваща маркетингова кампания в 11 стъпки: от профила на купувача, през обещанието, механизма и офертата, до заглавия, уводи и готова кампания. Пътят на купувача е показан като стълба от етапи, а стъпките като колело около пръстов отпечатък. Попълваш своя бизнес, Claude пише чернови, а накрая всичко се събира в един документ за копиране или изтегляне.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, calm and exact, a strategist's workbench
+   IDEA a forensic case file on the buyer: the fingerprint is read ridge by ridge, step by step
+   PICTURE the buyer's staircase of nine stages with a walking figure, and an eleven-node wheel around a fingerprint
+   COLOUR white ground, black ink, emerald for what is done, pale pink for what is selected; night on deep green-black
+   TYPE Schibsted Grotesk 800 for titles, Schibsted Grotesk 400/500 for text
+   LAYOUT staircase band across the top; wheel and step card side by side; workspace with step list and form below; phone stacks in that order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0f0d,#e9f3ee);--mute:light-dark(#56605b,#9fb3a9);--line:light-dark(#dfe4e1,#1d3328);--panel:light-dark(#f4f7f5,#0a2018);--em:light-dark(#00a86b,#22c98a);--emk:light-dark(#00804f,#5fe0ad);--pink:light-dark(#ffd6e0,#5a2a37);--pinkk:light-dark(#c2185b,#ff9fbd);--field:light-dark(#ffffff,#071a12)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,3.2vw,34px)}
+h2{font-size:clamp(32px,4.4vw,48px)}
+h3{font-size:20px;letter-spacing:-.01em}
+p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+button:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.node:focus-visible{outline:3px solid var(--pinkk);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.em{background:var(--em);color:#fff;border-color:var(--em)}
+button[disabled]{opacity:.45;cursor:default}
+button[hidden]{display:none}
+select,input,textarea{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
+textarea{resize:vertical;line-height:1.5}
+select{min-height:44px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.top .sub{color:var(--mute);font-size:15px;margin-top:4px}
+.proj{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.proj select{width:auto;max-width:260px}
+.note{font-size:14px;color:var(--mute)}
+.sample{display:inline-block;background:var(--pink);color:var(--ink);border-radius:6px;padding:2px 8px;font-size:13px}
+.path{background:var(--panel);border-bottom:1px solid var(--line)}
+.pathgrid{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:20px;align-items:end}
+.pathtitle{font-weight:700;font-size:15px;margin-bottom:12px}
+.stairs{display:grid;grid-template-columns:repeat(9,minmax(64px,1fr));gap:6px;min-width:600px}
+.phase{font-size:13px;font-weight:700;text-align:center;border-top:2px solid var(--line);padding-top:6px;color:var(--mute)}
+.phase.on{border-color:var(--em);color:var(--ink)}
+.col{display:flex;flex-direction:column;justify-content:flex-end;height:150px}
+.fig-slot{height:56px;display:flex;justify-content:center;align-items:flex-end}
+.bar{border-radius:6px 6px 2px 2px;background:var(--line);border:2px solid transparent;transition:background .4s}
+.bar.done{background:var(--em)}
+.bar.hl{border-color:var(--pinkk);background:color-mix(in srgb,var(--pink) 80%,var(--em) 20%)}
+.bar.done.hl{background:var(--em)}
+.stage{font-size:13px;text-align:center;margin-top:6px;line-height:1.2;color:var(--mute)}
+.stage.hl{color:var(--ink);font-weight:700}
+.score{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:14px;text-align:center}
+.score b{display:block;font-size:44px;line-height:1;font-weight:800;color:var(--emk);font-variant-numeric:tabular-nums}
+.score span{font-size:13px;color:var(--mute)}
+.walker{width:30px;height:52px;transition:transform .5s}
+@media (prefers-reduced-motion:reduce){.walker,.bar{transition:none}}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.fig{position:relative;width:100%;aspect-ratio:1/1;max-height:560px;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.node{cursor:pointer}
+.node circle{transition:fill .3s}
+svg text{font-family:"Schibsted Grotesk",system-ui,sans-serif}
+.card .meta{color:var(--mute);font-size:15px;margin-bottom:14px}
+.card h2{margin-bottom:16px}
+.card .q{font-size:20px;line-height:1.35;margin-bottom:14px}
+.card .why{color:var(--mute);margin-bottom:16px;max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.chip{font-size:13px;border-radius:99px;padding:4px 10px;background:var(--pink);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ws{border-top:1px solid var(--line)}
+.wsgrid{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+.list{display:flex;flex-direction:column;gap:2px;position:sticky;top:12px}
+.list button{display:flex;gap:10px;align-items:center;text-align:left;border:0;background:transparent;border-radius:10px;padding:6px 10px;font-weight:400}
+.list button:hover{background:var(--panel)}
+.list button.on{background:var(--pink);font-weight:700}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.dot.done{background:var(--em);border-color:var(--em);color:#fff}
+.dot.part{border-color:var(--em)}
+.main{display:flex;flex-direction:column;gap:22px}
+.box{border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,22px);background:var(--bg)}
+.box>h3{margin-bottom:12px}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-weight:700;font-size:15px;margin-bottom:2px}
+.fld .hint{font-size:14px;color:var(--mute);margin-bottom:6px}
+.status{font-size:14px;color:var(--mute);min-height:22px}
+.status.err{color:var(--pinkk)}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.checks input{width:20px;height:20px;margin-top:2px;flex:none}
+#result{min-height:320px;font-size:16px}
+pre.out{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border-radius:12px;padding:16px;max-height:70vh;overflow:auto;font:15px/1.55 "Schibsted Grotesk",system-ui,sans-serif}
+.scroll{overflow-x:auto}
+.dialog{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);display:grid;place-items:center;padding:16px;z-index:9}
+.dialog[hidden]{display:none}
+.dialog .box{max-width:440px;width:100%}
+.dialog p{margin-bottom:16px}
+@media(max-width:900px){.mapgrid{grid-template-columns:minmax(0,1fr)}.fig{max-width:520px;margin:0 auto}}
+@media(max-width:760px){.wsgrid{grid-template-columns:minmax(0,1fr)}.list{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}.list button{flex:none}.list button .lt{display:none}.list button.on .lt{display:inline}.pathgrid{grid-template-columns:minmax(0,1fr)}.score{display:flex;gap:12px;align-items:center;justify-content:center;text-align:left}.score b{font-size:32px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div>
+    <h1>Карта на продаващата кампания</h1>
+    <p class="sub">Попълни бизнеса си стъпка по стъпка. Накрая излиза готова кампания.</p>
+  </div>
+  <div class="proj">
+    <label for="projSel" class="note">Проект</label>
+    <select id="projSel"></select>
+    <button id="newProj">Нов проект</button>
+    <button id="delProj">Изтрий</button>
+  </div>
+</header>
+
+<section class="band path" aria-label="Пътят на купувача">
+  <div class="wrap pathgrid">
+    <div>
+      <p class="pathtitle">Пътят на купувача</p>
+      <div class="scroll"><div class="stairs" id="stairs"></div></div>
+    </div>
+    <div class="score" aria-live="polite"><b id="scoreNum">0/9</b><span>етапа от пътя са покрити от готовите ти стъпки</span></div>
+  </div>
+</section>
+
+<section class="band" aria-label="Карта на стъпките">
+  <div class="wrap mapgrid">
+    <div class="fig" id="wheelBox"><svg id="wheel" role="img" aria-label="Колело с 11 стъпки около пръстов отпечатък"></svg></div>
+    <div class="card" id="card"></div>
+  </div>
+</section>
+
+<section class="band ws" id="ws" aria-label="Работно място">
+  <div class="wrap wsgrid">
+    <nav class="list" id="list" aria-label="Стъпки"></nav>
+    <div class="main" id="main"></div>
+  </div>
+</section>
+
+<footer class="band"><p class="wrap note" id="storeNote">Зареждам запазените ти проекти…</p></footer>
+
+<div class="dialog" id="dlg" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT"></h3><p id="dlgP"></p><div class="row"><button class="pri" id="dlgOk">Да</button><button id="dlgNo">Отказ</button></div></div></div>
+
+<script>
+{
+const STAGES=["Непознат","Внимание","„Защо сега“","„За мен ли е?“","Доверие","Доказателство","Стойност","Решение","Действие"];
+const BUYER_PHASES=[{n:"",a:0,b:0},{n:"Тригер",a:1,b:2},{n:"Проучване",a:3,b:4},{n:"Оценка",a:5,b:6},{n:"Покупка",a:7,b:8}];
+const PHASES=["Купувачът","Аргумент и оферта","Посланието","Кампанията"];
+const PROFILE=[
+ {id:"name",l:"Име на бизнеса или продукта"},
+ {id:"product",l:"Какво продаваш?",h:"Какво точно получава клиентът.",m:1},
+ {id:"price",l:"Цена",h:"В евро. Ако има пробен вариант, напиши го."},
+ {id:"buyer",l:"Кой купува?",h:"Опиши реалните си клиенти.",m:1},
+ {id:"problem",l:"Какъв проблем решаваш?",m:1},
+ {id:"proof",l:"Какви доказателства имаш?",h:"Брой клиенти, оценки, резултати, отзиви. Само истински.",m:1},
+ {id:"alternatives",l:"Какви са алтернативите за купувача?",h:"Конкуренти, правене сам, нищо не правене.",m:1},
+ {id:"channels",l:"Къде ще пуснеш кампанията?",h:"Например Facebook и Instagram реклами, лендинг, имейли, видео."}
+];
+const STEPS=[
+ {k:"fp",t:"Отпечатък на купувача",ph:0,st:[2,3],q:"Кой точно купува и какво се случва в живота му точно преди да купи?",
+  why:"Всеки купувач оставя уникален отпечатък: ситуация, тригерен момент, думи, с които описва проблема, и неща, които вече е опитал. Кампания за „всички“ не продава на никого.",
+  f:[{id:"who",l:"Кой е идеалният купувач?",h:"Възраст, ситуация, роля. Един конкретен човек.",m:1},{id:"trigger",l:"Какво се случва точно преди да потърси решение?",h:"Тригерният момент.",m:1},{id:"words",l:"С какви думи описва проблема си?",h:"Истински цитати от клиенти, ако имаш.",m:1},{id:"tried",l:"Какво е опитвал досега и защо не е проработило?",m:1},{id:"want",l:"Какво иска да се случи всъщност?",m:1}],
+  task:"Направи „Отпечатък на купувача“: портрет на един конкретен купувач (5–7 изречения), 3 тригерни момента, речник на купувача (10 фрази с неговите думи), 3 неща, които е опитвал, и защо не са сработили, истинското желание отдолу.",
+  ch:["Описах един конкретен човек, а не „всички“","Имам поне един ясен тригерен момент","Ползвам думите на купувача, а не моите"]},
+ {k:"audit",t:"Одит на ума на купувача",ph:0,st:[3,4],q:"Какво си мисли купувачът, но не казва на глас?",
+  why:"Преди да купи, човек минава през скрити въпроси: „Ще проработи ли при мен?“, „Мога ли да им вярвам?“, „Ами ако се изложа?“. Кампанията трябва да отговори на тях, преди да са зададени.",
+  f:[{id:"fears",l:"От какво се страхува, ако купи?",h:"Загуба на пари, време, срам, риск.",m:1},{id:"beliefs",l:"В какви погрешни убеждения вярва?",h:"За проблема или за решенията.",m:1},{id:"objections",l:"Кои са 3-те най-чести възражения?",m:1},{id:"aware",l:"Колко наясно е купувачът?",sel:["Не знае, че има проблем","Знае проблема, не знае решенията","Знае решенията, не познава теб","Познава теб, още не е купил","Купувал е и пак би купил"]}],
+  task:"Направи „Одит на ума на купувача“: 7 скрити въпроса в ума му, всеки с отговора, който кампанията трябва да даде, и къде (реклама, лендинг, имейл). После обясни какво означава нивото му на осъзнатост за подхода на кампанията (колко директно да се говори за продукта) в 3 изречения.",
+  ch:["Знам най-големия му страх","Имам отговор на всяко от 3-те възражения","Знам колко директно мога да говоря за продукта"]},
+ {k:"promise",t:"Основно обещание",ph:1,st:[1,6],q:"Кой е единственият най-важен резултат, който обещаваш?",
+  why:"Едно ясно, конкретно и правдоподобно обещание носи цялата кампания. Три обещания отслабват всяко от тях.",
+  f:[{id:"result",l:"Какъв конкретен резултат получава купувачът?",m:1},{id:"time",l:"За колко време?"},{id:"without",l:"Без какво неприятно?",h:"Без диети, без да ходи никъде, без договор…"},{id:"basis",l:"На какво се основава обещанието?",h:"Защо можеш да го изпълниш.",m:1}],
+  task:"Предложи 5 варианта на основното обещание, всеки в едно изречение. За всеки дай оценка от 1 до 5 за конкретност и правдоподобност и един ред защо. Завърши с препоръка кой вариант да ползваме и защо.",
+  ch:["Резултатът е конкретен","Мога да го докажа","Не е същото обещание като на конкурентите"]},
+ {k:"mech",t:"Уникален механизъм",ph:1,st:[4,5],q:"Защо твоето решение работи там, където другите не са?",
+  why:"Купувачът вече е чувал обещания. Вярва, когато разбере механизма: истинската причина за проблема и защо твоят начин я решава.",
+  f:[{id:"cause",l:"Каква е истинската причина проблемът да не се решава?",m:1},{id:"how",l:"Какво правиш различно?",h:"Стъпки, съставки, метод, процес.",m:1},{id:"name",l:"Има ли име методът ти?",h:"Ако няма, Claude ще предложи."}],
+  task:"Опиши механизма на проблема (защо досегашните решения не работят) и механизма на решението (защо нашето работи) с по 3–4 изречения. Предложи 5 запомнящи се имена за механизма. Обясни го така, че 10-годишно дете да го разбере, в 3 изречения.",
+  ch:["Механизмът на проблема е нов за купувача","Решението следва логично от причината","Има кратко име, което се помни"]},
+ {k:"arg",t:"Маркетингов аргумент",ph:1,st:[5,6],q:"Каква логика води купувача от „интересно“ до „трябва ми“?",
+  why:"Аргументът е веригата от твърдения и доказателства, по която купувачът сам стига до извода, че трябва да купи.",
+  f:[{id:"proofs",l:"Какви реални доказателства имаш?",h:"Цифри, отзиви, резултати, медии. Само истински.",m:1},{id:"authority",l:"Защо да вярват точно на теб?",m:1},{id:"contrast",l:"Как изглеждаш до алтернативите?",m:1}],
+  task:"Изгради маркетинговия аргумент в 6 звена: проблем, истинска причина, механизъм, доказателство, резултат, покана. За всяко звено дай 2–3 изречения. После изброй кои доказателства липсват и как могат да се съберат.",
+  ch:["Всяко твърдение има доказателство","Липсващите доказателства са записани","Аргументът стига до покана за действие"]},
+ {k:"offer",t:"Неустоима оферта",ph:1,st:[7,8],q:"Какво да добавиш, за да е лесно „да“, без да сваляш цената?",
+  why:"Хората купуват оферти, а не продукти. Добрата оферта трупа стойност, сваля риска и дава истинска причина да се действа сега.",
+  f:[{id:"core",l:"Какво точно получава купувачът?",m:1},{id:"bonus",l:"Какво можеш да добавиш?",h:"Бонуси, които ти струват малко, а за него значат много.",m:1},{id:"guarantee",l:"Каква гаранция можеш да дадеш?"},{id:"urgency",l:"Има ли истинска причина да действа сега?",h:"Ограничени места, сезон, начална дата. Без измислена спешност."}],
+  task:"Направи 2 варианта на офертата. За всеки: име на офертата, какво получава (стек на стойността с ориентировъчна стойност на всяка част в евро), 3 бонуса, гаранция с ясни условия, истинска причина да действа сега, призив за действие в едно изречение. Цената остава същата.",
+  ch:["Цената не е намалена","Рискът за купувача е свален с гаранция","Спешността е истинска"]},
+ {k:"bullets",t:"Интригуващи булети",ph:2,st:[1,6],q:"Кои 15 кратки обещания ще накарат купувача да иска да научи повече?",
+  why:"Булетите събуждат любопитство и обещават полза, без да казват всичко. Те държат читателя да чете.",
+  f:[{id:"secrets",l:"Какви неочаквани факти или съвети знаеш?",m:1},{id:"mistakes",l:"Какви типични грешки правят купувачите?",m:1}],
+  task:"Напиши 15 интригуващи булета в 5 групи по 3: „Как да…“, „Грешката, която…“, „Тайната…“, „Защо…“, „Без…“. Всеки булет съчетава любопитство и конкретна полза, не издава отговора и е до 20 думи.",
+  ch:["Всеки булет обещава полза","Не издават отговора","Звучат като купувача, не като реклама"]},
+ {k:"idea",t:"Голямата идея",ph:2,st:[0,1],q:"Коя свежа идея прави цялата кампания различна от всичко, което купувачът е виждал?",
+  why:"Голямата идея е новият ъгъл, който свързва обещанието и механизма в едно запомнящо се послание. Тя спира хората, които вече са виждали всичко.",
+  f:[{id:"news",l:"Има ли нещо ново или актуално в нишата?",m:1},{id:"enemy",l:"Общ враг или мит, срещу който да застанеш?",m:1},{id:"story",l:"Лична или клиентска история, която стои зад бизнеса?",m:1}],
+  task:"Предложи 5 големи идеи. За всяка: формулировка в едно изречение, защо е нова за този купувач, как свързва обещанието и механизма. Завърши с препоръка коя да е водеща.",
+  ch:["Идеята е нова за купувача","Може да се каже с едно изречение","Свързва обещанието и механизма"]},
+ {k:"head",t:"Заглавия",ph:2,st:[0,1],q:"Кое заглавие спира скролването и казва голямата идея?",
+  why:"Заглавието има една задача: да накара точния човек да прочете първия ред. 80% от хората виждат само него.",
+  f:[{id:"place",l:"Къде ще се показва основно?",h:"Реклама във Facebook, лендинг, тема на имейл, видео."},{id:"tone",l:"Какъв тон искаш?",sel:["Директен","Топъл и личен","Провокативен","Експертен","Игрив"]}],
+  task:"Напиши 20 заглавия в 5 групи по 4: обещание, любопитство, новина, въпрос, история. После избери топ 3 и обясни с по едно изречение защо.",
+  ch:["Казва голямата идея","Говори на един човек","Има конкретика (число, срок, детайл)"]},
+ {k:"lead",t:"Първите редове",ph:2,st:[1,2,3],q:"Как първите изречения да задържат читателя до края?",
+  why:"Уводът превръща любопитството от заглавието в желание да прочете всичко. Тук купувачът решава „за мен ли е“.",
+  f:[{id:"type",l:"Какъв увод искаш да опиташ?",sel:["Оставям на Claude да предложи","История","Тайна","Проблем и решение","Предсказание","Директна оферта","Доказателство"]},{id:"hook",l:"Има ли момент, картина или цифра, с която да започнем?",m:1}],
+  task:"Напиши 3 увода от различни типове (история, тайна, проблем и решение, или избраният тип плюс два други), всеки до 120 думи и продължение на най-доброто заглавие. Посочи типа над всеки увод.",
+  ch:["Първото изречение е кратко","Читателят се разпознава до третото изречение","Води естествено към обещанието"]},
+ {k:"camp",t:"Хоумрън кампания",ph:3,st:[0,1,2,3,4,5,6,7,8],q:"Как всичко се събира в кампания, която води купувача от „непознат“ до „купих“?",
+  why:"Тук всички стъпки се сглобяват: всеки елемент на кампанията води купувача към следващия етап от пътя.",
+  f:[{id:"cta",l:"Какво точно трябва да направи купувачът?",h:"Да купи, да запише час, да остави имейл…"},{id:"period",l:"Срок и бюджет на кампанията",h:"Например 2 седмици, 300 € за реклами."},{id:"extra",l:"Нещо друго, което трябва да се знае?",m:1}],
+  task:"Сглоби цялата кампания: 1) лендинг страница с всички секции и готов текст (заглавие, увод, проблем, механизъм, доказателства, оферта, гаранция, булети, призив, често задавани въпроси); 2) 3 реклами за избраните канали: текст и идея за визия; 3) 3 имейла: тема и текст; 4) сценарий за 30-секундно видео; 5) план за пускане по дни. Отбележи над всеки елемент кой етап от пътя на купувача покрива.",
+  ch:["Всеки етап от пътя има свой елемент","Текстовете ползват думите на купувача","Призивът е един и същ навсякъде"],tier:"complex"}
+];
+const SAMPLE={id:"sample",sample:true,name:"Пример: Квасъ",sel:3,profile:{name:"Квасъ, абонамент за хляб с квас",product:"Два хляба с квас седмично, изпечени в деня на доставката и оставени до вратата в София.",price:"32 € на месец. Пробна седмица за 9 €.",buyer:"Работещи родители на 30–45 години в София, които искат по-здравословна храна за децата, но нямат време за занаятчийска пекарна.",problem:"Хлябът от магазина мухлясва за два дни и е пълен с добавки, а хубавата пекарна е далеч и затваря рано.",proof:"140 активни абонати. Средна оценка 4,8 в Google от 63 отзива.",alternatives:"Супермаркет, кварталната пекарна, машина за хляб вкъщи.",channels:"Instagram и Facebook реклами, лендинг страница, имейли"},
+ steps:{fp:{done:true,a:{who:"Мария, 36, маркетинг специалист, две деца на 5 и 9 години, работи хибридно.",trigger:"Пак изхвърля мухлясал хляб в сряда. Педиатърът е казал „по-малко добавки“.",words:"„Искам истински хляб, като на баба.“ „Нямам време да обикалям пекарни.“",tried:"Машина за хляб, която стои в шкафа. Занаятчийска пекарна, в която хлябът свършва до 11 ч.",want:"Да е спокойна, че децата ядат истинска храна, без да мисли за това всеки ден."},
+  r:"Портрет:\nМария е на 36, маркетинг специалист с две деца. Работи хибридно и пазарува онлайн веднъж седмично. Чете етикети, но вечер няма сили да сравнява. Чувства вина, когато децата ядат пухкав хляб от магазина.\n\nТригерни моменти:\n- В сряда хлябът от магазина е мухлясал и пак се изхвърля.\n- Педиатърът казва „по-малко добавки“.\n- Неделя вечер, а кварталната пекарна вече е затворила.\n\nДумите на купувача:\n- „Искам истински хляб, като на баба.“\n- „Нямам време да обикалям пекарни.“\n- „Не знам какво има в този хляб.“\n- „Пак изхвърлих половин хляб.“",c:[1,1,1]},
+ audit:{done:true,a:{fears:"Че ще плаща за хляб, който няма да изядат. Че доставката ще закъснява.",beliefs:"„Хлябът с квас е кисел и децата няма да го ядат.“ „Абонаментите са капан.“",objections:"Скъпо е. Децата няма да го харесат. Не искам договор.",aware:"Знае решенията, не познава теб"},
+  r:"Скрити въпроси:\n- „Децата ще го ядат ли?“ Отговор: мек вкус, без киселина; пробна седмица. Къде: реклама и лендинг.\n- „Ами ако не го изядем?“ Отговор: хлябът издържа 5 дни; пауза с едно натискане. Къде: лендинг.\n- „Заключвам ли се?“ Отговор: без договор, спиране по всяко време. Къде: оферта.\n\nОсъзнатост: знае решенията, но не познава нас. Говорим директно за абонамента и показваме разликата спрямо пекарната и магазина.",c:[1,1,0]},
+ promise:{a:{result:"Всяка седмица в дома има истински хляб, без да мислиш за него.",time:"От първата седмица",without:"Без да ходиш до пекарна и без договор",basis:"Печем в деня на доставката; 140 семейства вече го получават."}}}};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+let projects=[clone(SAMPLE)],cur=projects[0],view=cur.sel??0;
+let store={mode:"wait",col:null},sample=null,sampleKnown=false,downloads=null,ctl=null,undoText=null;const running={};
+const saveTimers={},saveChain={};
+const P=()=>cur;
+const S=k=>(P().steps[k]??=({a:{},r:"",c:[],done:false}));
+const stepState=i=>{if(i<0)return"none";const s=P().steps[STEPS[i].k];if(!s)return"none";if(s.done)return"done";return(s.r||Object.values(s.a||{}).some(v=>v))?"part":"none"};
+const covered=()=>{const c=new Set();STEPS.forEach((s,i)=>{if(stepState(i)==="done")s.st.forEach(x=>c.add(x))});return c};
+
+function walkerSvg(){return '<svg class="walker" viewBox="0 0 30 52" aria-hidden="true"><circle cx="15" cy="8" r="7" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><circle cx="12.5" cy="7" r="1" fill="var(--ink)"/><circle cx="17.5" cy="7" r="1" fill="var(--ink)"/><path d="M12 10.5q3 2.2 6 0" fill="none" stroke="var(--ink)" stroke-width="1.4"/><path d="M15 15v18M15 20l-9 7M15 20l9-6M15 33l-7 17M15 33l7 17" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>'}
+
+function renderPath(){
+ const cov=covered(),hl=new Set(view>=1&&view<=11?STEPS[view-1].st:[]);
+ let top=-1;cov.forEach(x=>{if(x>top)top=x});
+ const ph=BUYER_PHASES.map(p=>{let on=false;for(let i=p.a;i<=p.b;i++)if(cov.has(i))on=true;return`<div class="phase${on&&p.n?" on":""}" style="grid-column:${p.a+1}/${p.b+2}">${p.n||"&nbsp;"}</div>`}).join("");
+ const cols=STAGES.map((n,i)=>`<div><div class="col"><div class="fig-slot">${i===Math.max(top,0)?walkerSvg():""}</div><div class="bar${cov.has(i)?" done":""}${hl.has(i)?" hl":""}" style="height:${10+i*10}px"></div></div><div class="stage${hl.has(i)?" hl":""}">${n}</div></div>`).join("");
+ $("#stairs").innerHTML=ph+cols;
+ $("#scoreNum").textContent=cov.size+"/9";
+}
+
+const wheel=$("#wheel");
+function fingerprint(cx,cy,r){
+ let seed=7,out="";const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ for(let k=1;k<=11;k++){const rx=r*k/11,ry=rx*1.22,len=2*Math.PI*Math.sqrt((rx*rx+ry*ry)/2);const d1=len*(0.25+rnd()*0.5),g=6+rnd()*14;
+  out+=`<ellipse cx="${cx}" cy="${cy+r*0.06*(k/11)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="none" stroke="var(--emk)" stroke-width="2" stroke-linecap="round" stroke-dasharray="${d1.toFixed(1)} ${g.toFixed(1)} ${(len*0.12).toFixed(1)} ${g.toFixed(1)}" transform="rotate(${(rnd()*60-30).toFixed(0)} ${cx} ${cy})" opacity="${0.45+0.5*k/11}"/>`}
+ return out}
+function wrap2(s,n){const w=s.split(" ");const lines=[""];for(const x of w){const L=lines[lines.length-1];if(L&&(L+" "+x).length>n&&lines.length<2)lines.push(x);else lines[lines.length-1]=L?L+" "+x:x}return lines}
+function drawWheel(){
+ const W=wheel.clientWidth,H=wheel.clientHeight;if(!W||!H)return;
+ const narrow=W<520,cx=W/2,cy=H/2,m=narrow?30:130,R=Math.max(60,Math.min(cx-m,cy-46)),n=STEPS.length;
+ const ang=i=>(-90+i*360/n)*Math.PI/180;
+ let h=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--line)" stroke-width="2"/>`;
+ h+=`<circle cx="${cx}" cy="${cy}" r="${R*0.62}" fill="var(--panel)" stroke="var(--line)"/>`;
+ h+=fingerprint(cx,cy-R*0.04,R*0.36);
+ STEPS.forEach((s,i)=>{if(stepState(i)!=="done")return;const a1=ang(i)-Math.PI/n,a2=ang(i)+Math.PI/n;h+=`<path d="M${cx+R*Math.cos(a1)} ${cy+R*Math.sin(a1)}A${R} ${R} 0 0 1 ${cx+R*Math.cos(a2)} ${cy+R*Math.sin(a2)}" fill="none" stroke="var(--em)" stroke-width="6" stroke-linecap="round"/>`});
+ h+=`<text x="${cx}" y="${cy+R*0.53}" text-anchor="middle" font-size="14" fill="var(--mute)" style="font-variant-numeric:tabular-nums">${view>=1&&view<=11?String(view).padStart(2,"0")+" / 11":view===12?"Кампанията":"Бизнесът"}</text>`;
+ STEPS.forEach((s,i)=>{
+  const a=ang(i),x=cx+R*Math.cos(a),y=cy+R*Math.sin(a),st=stepState(i),on=view===i+1,r=narrow?18:22;
+  h+=`<g class="node" data-i="${i+1}" tabindex="0" role="button" aria-label="${i+1}. ${esc(s.t)}">`;
+  if(on)h+=`<circle cx="${x}" cy="${y}" r="${r+7}" fill="var(--pink)"/>`;
+  h+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${st==="done"?"var(--em)":"var(--bg)"}" stroke="${st==="none"?"var(--line)":"var(--em)"}" stroke-width="2"/>`;
+  h+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="${narrow?12:14}" font-weight="700" fill="${st==="done"?"#fff":"var(--ink)"}">${i+1}</text>`;
+  if(!narrow){const c=Math.cos(a),sn=Math.sin(a),lx=cx+(R+r+12)*c;let ly=cy+(R+r+12)*sn;const anc=c>0.25?"start":c<-0.25?"end":"middle";const L=wrap2(s.t,15);
+   if(anc==="middle")ly+=sn<0?-(L.length*16)+6:12;else ly+=4-(L.length-1)*8;
+   h+=`<text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="13" font-weight="${on?700:500}" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${L.map((t,j)=>`<tspan x="${lx}" dy="${j?16:0}">${esc(t)}</tspan>`).join("")}</text>`}
+  h+=`</g>`});
+ wheel.innerHTML=h}
+const wheelRO=new ResizeObserver(drawWheel);wheelRO.observe($("#wheelBox"));
+wheel.addEventListener("click",e=>{const g=e.target.closest(".node");if(g)select(+g.dataset.i)});
+wheel.addEventListener("keydown",e=>{const g=e.target.closest(".node");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();select(+g.dataset.i)}});
+
+function renderCard(){
+ const c=$("#card");
+ if(view===0){c.innerHTML=`<p class="meta">Начало</p><h2>Досие на бизнеса</h2><p class="q">Какво продаваш, на кого и с какви доказателства?</p><p class="why">Всичко, което Claude пише в следващите стъпки, тръгва от тук. Колкото по-конкретно, толкова по-добре.</p><div class="row"><button class="pri" data-go="ws">Попълни досието</button><button data-nav="1">Следваща →</button></div>`;return}
+ if(view===12){c.innerHTML=`<p class="meta">Резултат</p><h2>Цялата кампания</h2><p class="q">Всички готови стъпки, събрани в един документ.</p><div class="row"><button class="pri" data-go="ws">Виж документа</button><button data-nav="-1">← Предишна</button></div>`;return}
+ const s=STEPS[view-1];
+ c.innerHTML=`<p class="meta">Фаза ${s.ph+1} · ${PHASES[s.ph]} · Стъпка ${view} от 11</p><h2>${esc(s.t)}</h2><p class="q">${esc(s.q)}</p><p class="why">${esc(s.why)}</p><div class="chips">${s.st.length===9?'<span class="chip">Целият път на купувача</span>':s.st.map(i=>`<span class="chip">${STAGES[i]}</span>`).join("")}</div><div class="row"><button class="pri" data-go="ws">Работи по стъпката</button><button data-nav="-1">← Предишна</button><button data-nav="1">Следваща →</button></div>`}
+
+function renderList(){
+ const items=[{i:0,t:"Бизнесът",d:Object.values(P().profile||{}).filter(Boolean).length>=5?"done":"part",n:"0"}].concat(STEPS.map((s,i)=>({i:i+1,t:s.t,d:stepState(i),n:i+1}))).concat([{i:12,t:"Цялата кампания",d:"none",n:"★"}]);
+ $("#list").innerHTML=items.map(x=>`<button data-i="${x.i}" class="${view===x.i?"on":""}" aria-current="${view===x.i}"><span class="dot ${x.d==="done"?"done":x.d==="part"?"part":""}">${x.d==="done"?"✓":x.n}</span><span class="lt">${esc(x.t)}</span></button>`).join("")}
+
+function fieldHtml(f,val,pre){
+ const id=pre+f.id;let ctrl;
+ if(f.sel)ctrl=`<select id="${id}" data-f="${f.id}"><option value="">Избери…</option>${f.sel.map(o=>`<option${o===val?" selected":""}>${esc(o)}</option>`).join("")}</select>`;
+ else if(f.m)ctrl=`<textarea id="${id}" data-f="${f.id}" rows="3">${esc(val)}</textarea>`;
+ else ctrl=`<input id="${id}" data-f="${f.id}" value="${esc(val)}">`;
+ return`<div class="fld"><label for="${id}">${esc(f.l)}</label>${f.h?`<div class="hint">${esc(f.h)}</div>`:""}${ctrl}</div>`}
+
+function renderMain(){
+ const m=$("#main"),note=P().sample?'<p class="note"><span class="sample">Пример</span> Това е примерен бизнес. Създай „Нов проект“ за своя.</p>':"";
+ if(view===0){m.innerHTML=`<div class="box"><h3>Досие на бизнеса</h3>${note}<div style="height:10px"></div>${PROFILE.map(f=>fieldHtml(f,P().profile[f.id]||"","pf_")).join("")}</div>`;return}
+ if(view===12){m.innerHTML=`<div class="box"><h3>Цялата кампания</h3><p class="note" style="margin-bottom:12px">Тук се събират досието и резултатите от всички стъпки.</p><div class="row" style="margin-bottom:14px"><button class="pri" id="copyAll">Копирай всичко</button><button id="dlMd" hidden>Изтегли .md</button><button id="dlJson" hidden>Резервно копие</button><label class="note" for="imp" style="display:flex;gap:8px;align-items:center">Зареди копие <input type="file" id="imp" accept=".json,application/json" style="width:auto;border:0;padding:0"></label></div><p class="status" id="st" aria-live="polite"></p><pre class="out" id="allOut"></pre></div>`;
+  $("#allOut").textContent=compile();if(downloads){$("#dlMd").hidden=false;$("#dlJson").hidden=false}return}
+ const s=STEPS[view-1],ss=S(s.k);
+ m.innerHTML=`<div class="box"><h3>${view}. ${esc(s.t)}</h3>${note}<p class="why" style="margin:8px 0 16px;color:var(--mute)">${esc(s.q)}</p>${s.f.map(f=>fieldHtml(f,ss.a[f.id]||"","f_")).join("")}
+ <div class="row"><button id="fill" class="ai" hidden>Попълни празните с Claude</button><button id="gen" class="em ai" hidden>Генерирай резултата с Claude</button><button id="stop" hidden>Спри</button><button id="copyPrompt">Копирай промпта</button></div><p class="status" id="st" aria-live="polite"></p></div>
+ <div class="box"><h3>Резултат</h3><p class="note" style="margin-bottom:10px">Редактирай свободно. Това влиза в крайната кампания.</p><textarea id="result" aria-label="Резултат">${esc(ss.r||"")}</textarea><div class="row" style="margin-top:10px"><button id="undo" hidden>Върни предишната версия</button><button id="copyRes">Копирай</button></div></div>
+ <div class="box checks"><h3>Провери преди да продължиш</h3>${s.ch.map((c,i)=>`<label><input type="checkbox" data-c="${i}"${ss.c?.[i]?" checked":""}> <span>${esc(c)}</span></label>`).join("")}<div class="row" style="margin-top:12px"><button id="doneBtn" class="${ss.done?"":"pri"}">${ss.done?"Готово ✓ (отмени)":"Отбележи като готова"}</button>${view<11?'<button data-nav="1">Следваща стъпка →</button>':'<button data-nav="1">Към цялата кампания →</button>'}</div></div>`;
+ showAi()}
+
+function showAi(){document.querySelectorAll(".ai").forEach(b=>b.hidden=!sample);if(running[view])busy(true);if(sampleKnown&&!sample&&$("#st")&&!$("#st").textContent)$("#st").textContent="Claude не е достъпен в този изглед. Копирай промпта и го пусни в чат с Claude, после постави отговора в резултата."}
+
+function renderAll(){renderPath();drawWheel();renderCard();renderList();renderMain();renderProj()}
+function renderLight(){renderPath();drawWheel();renderList()}
+function select(i){view=Math.max(0,Math.min(12,i));P().sel=view;renderAll()}
+
+function profileText(){return PROFILE.map(f=>`${f.l}: ${P().profile[f.id]||"(няма)"}`).join("\n")}
+function ansText(s,ss){return s.f.map(f=>`- ${f.l}: ${ss.a?.[f.id]||"(няма)"}`).join("\n")}
+function prevText(upto){let t="";STEPS.slice(0,upto).forEach((s,i)=>{const ss=P().steps[s.k];if(!ss)return;const has=ss.r||Object.values(ss.a||{}).some(Boolean);if(!has)return;t+=`\n## ${i+1}. ${s.t}\n${ansText(s,ss)}\n${ss.r?"Резултат:\n"+ss.r.slice(0,4000)+"\n":""}`});return t||"(още няма)"}
+const RULES="Ти си опитен копирайтър за директен отговор и маркетинг стратег. Работим по метод от 11 стъпки за продаваща кампания: отпечатък на купувача, одит на ума му, основно обещание, уникален механизъм, маркетингов аргумент, неустоима оферта, интригуващи булети, голяма идея, заглавия, първи редове, цялостна кампания. Пиши на български, конкретно за този бизнес, без общи приказки. Не измисляй отзиви, клиенти, цифри или резултати: ползвай само дадените факти, а където нещо липсва, напиши [ЛИПСВА: какво]. Цените са в евро.";
+function buildPrompt(i){const s=STEPS[i-1],ss=S(s.k);return`${RULES}\n\n# Бизнесът\n${profileText()}\n\n# Досегашни стъпки${prevText(i-1)}\n\n# Текуща стъпка: ${i}. ${s.t}\nВъпрос: ${s.q}\nОтговори на собственика:\n${ansText(s,ss)}\n\n# Задача\n${s.task}\n\nФормат: обикновен текст. Кратки заглавия на отделен ред, завършващи с двоеточие; списъци с тире. Без Markdown символи като # или **, без таблици.`}
+function fillPrompt(i){const s=STEPS[i-1];return`${RULES}\n\n# Бизнесът\n${profileText()}\n\n# Досегашни стъпки${prevText(i-1)}\n\n# Задача\nПредложи отговори на въпросите от стъпка „${s.t}“ за този бизнес. Всеки отговор е 1–3 изречения. Ако се налага да предполагаш, завърши отговора с „(предположение)“.\nВъпроси:\n${s.f.map(f=>`${f.id}: ${f.l}${f.sel?" Избери точно един от: "+f.sel.join(" | "):""}`).join("\n")}\n\nВърни само JSON обект с ключове ${s.f.map(f=>f.id).join(", ")} и текстови стойности.`}
+const ERR={not_granted:"Claude не е разрешен за тази страница.",sampling_disabled:"Claude не е достъпен за този акаунт.",rate_limited:"Твърде много заявки или достигнат лимит. Опитай пак след малко.",refused:"Claude отказа тази заявка. Промени текста и опитай пак.",empty_completion:"Claude не върна текст. Опитай с по-кратки отговори.",invalid_json:"Отговорът не беше в правилния формат. Опитай пак.",session_expired:"Влез отново в Claude.",prompt_too_large:"Текстът е твърде дълъг. Съкрати някои резултати."};
+function stMsg(t,err){const e=$("#st");if(e){e.textContent=t;e.classList.toggle("err",!!err)}}
+function busy(on){["#gen","#fill"].forEach(q=>{const b=$(q);if(b)b.disabled=on});const st=$("#stop");if(st)st.hidden=!on}
+function onErr(e){if(e?.code==="cancelled"){stMsg("Спряно.");return}if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(e?.code)){sample=null;showAi()}stMsg(ERR[e?.code]||"Нещо се обърка. Опитай пак.",true)}
+
+async function generate(){
+ const i=view,s=STEPS[i-1],ss=S(s.k),p=P(),ta=$("#result");if(!sample||running[i])return;
+ const here=()=>view===i&&P()===p;
+ if(p.sample){adoptSample();renderProj()}ctl=new AbortController();const my=ctl;running[i]=my;undoText=ss.r||"";busy(true);stMsg(s.tier?"Claude мисли… Цялата кампания отнема до 2–3 минути.":"Claude мисли…");
+ try{const res=await sample(buildPrompt(i),{signal:my.signal,cache:false,modelTier:s.tier||"default",onText:({text})=>{ss.r=text;if(!here())return;const t=$("#result");if(t)t.value=text;stMsg("Claude пише…")}});
+  ss.r=res.text;if(here()){$("#result").value=res.text;stMsg(res.truncated?"Отговорът е прекъснат заради дължина. Може да генерираш отново.":"Готово. Прегледай и редактирай.");$("#undo").hidden=!undoText}
+  save(p)}catch(e){if(e?.text){ss.r=e.text}else if(e?.code==="refused"||e?.code==="cancelled"){ss.r=e?.text||undoText}if(here()){$("#result").value=ss.r||"";onErr(e)}save(p)}finally{delete running[i];if(ctl===my)ctl=null;if(here())busy(false);renderLight()}}
+
+async function fillEmpty(){
+ const i=view,s=STEPS[i-1],ss=S(s.k),p=P();if(!sample||running[i])return;const here=()=>view===i&&P()===p;ctl=new AbortController();const my=ctl;running[i]=my;busy(true);stMsg("Claude предлага отговори…");
+ try{const o=await sample.json(fillPrompt(i),{signal:my.signal,cache:false});let n=0;
+  if(o&&typeof o==="object")for(const f of s.f){const v=o[f.id];if(typeof v==="string"&&v.trim()&&!(ss.a[f.id]||"").trim()){if(f.sel&&!f.sel.includes(v.trim()))continue;ss.a[f.id]=v.trim();n++}}
+  if(p.sample&&n){P()===p&&adoptSample()}save(p);delete running[i];if(here()){renderMain();stMsg(n?`Попълних ${n} празни полета. Провери ги, преди да генерираш.`:"Нямаше празни полета за попълване.")}}
+ catch(e){if(here())onErr(e)}finally{delete running[i];if(ctl===my)ctl=null;if(here())busy(false);renderLight()}}
+
+function compile(){const p=P();let t=`КАМПАНИЯ: ${p.profile.name||p.name}\n\nДОСИЕ НА БИЗНЕСА\n${profileText()}\n`;
+ STEPS.forEach((s,i)=>{const ss=p.steps[s.k];if(!ss?.r)return;t+=`\n\n${i+1}. ${s.t.toUpperCase()}${ss.done?"":" (чернова)"}\n${"—".repeat(24)}\n${ss.r}\n`});
+ if(!STEPS.some(s=>p.steps[s.k]?.r))t+="\n\nОще няма готови резултати. Започни от стъпка 1.";return t}
+
+async function copy(text,msg){try{await navigator.clipboard.writeText(text);stMsg(msg||"Копирано.")}catch{stMsg("Браузърът не позволи копиране. Маркирай текста и копирай ръчно.",true)}}
+async function dl(name,data){if(!downloads)return;try{await downloads.save({filename:name,data});stMsg("Файлът е изтеглен.")}catch(e){stMsg("Изтеглянето беше отказано.",true)}}
+const slug=()=>(P().profile.name||P().name||"kampania").toLowerCase().replace(/[^a-zа-я0-9]+/gi,"-").replace(/^-|-$/g,"").slice(0,40)||"kampania";
+
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.nav){select(view+ +t.dataset.nav);return}
+ if(t.dataset.go==="ws"){$("#ws").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return}
+ if(t.closest("#list")&&t.dataset.i){select(+t.dataset.i);return}
+ switch(t.id){
+  case"gen":generate();break;
+  case"fill":fillEmpty();break;
+  case"stop":running[view]?.abort();break;
+  case"copyPrompt":copy(buildPrompt(view),"Промптът е копиран. Постави го в чат с Claude.");break;
+  case"copyRes":copy($("#result").value);break;
+  case"undo":{const ss=S(STEPS[view-1].k),now=ss.r;ss.r=undoText||"";undoText=now;$("#result").value=ss.r;save();stMsg("Върнах предишната версия. Натисни пак, за да се върнеш.");break}
+  case"doneBtn":{const ss=S(STEPS[view-1].k);ss.done=!ss.done;save();renderMain();renderLight();break}
+  case"copyAll":copy(compile());break;
+  case"dlMd":dl(slug()+".md",compile());break;
+  case"dlJson":dl(slug()+"-kopie.json",JSON.stringify(P(),null,1));break;
+  case"newProj":newProject();break;
+  case"delProj":confirmBox("Изтриване на проект",`Да изтрия ли „${P().name}“? Това не може да се върне.`,delProject);break;
+ }});
+document.addEventListener("input",e=>{
+ const el=e.target;if(el.id==="projSel"||el.id==="imp")return;
+ if(el.dataset.f&&el.id.startsWith("pf_")){P().profile[el.dataset.f]=el.value;if(el.dataset.f==="name"&&!P().sample)P().name=el.value||"Без име";touch();return}
+ if(view<1||view>11)return;const ss=S(STEPS[view-1].k);
+ if(el.dataset.f){ss.a[el.dataset.f]=el.value;touch()}
+ else if(el.id==="result"){ss.r=el.value;touch()}
+ else if(el.dataset.c!==undefined){ss.c=ss.c||[];ss.c[+el.dataset.c]=el.checked?1:0;touch()}});
+document.addEventListener("change",e=>{if(e.target.id==="projSel"){const p=projects.find(x=>x.id===e.target.value);if(p){cur=p;view=p.sel??0;renderAll()}}if(e.target.id==="imp")importFile(e.target.files?.[0])});
+let lightT;function touch(){if(P().sample)adoptSample();save();clearTimeout(lightT);lightT=setTimeout(()=>{renderLight();renderProj()},300)}
+
+function adoptSample(){const p=P();p.sample=false;p.id="p"+Date.now().toString(36);p.name=(p.profile.name||"Квасъ")+" (копие)";const n=document.querySelector(".sample")?.parentElement;if(n)n.remove()}
+function renderProj(){const sel=$("#projSel");sel.innerHTML=projects.map(p=>`<option value="${esc(p.id)}"${p===cur?" selected":""}>${esc(p.name||"Без име")}</option>`).join("");$("#delProj").disabled=!!P().sample}
+function newProject(){const p={id:"p"+Date.now().toString(36),name:"Нов проект",profile:{},steps:{},sel:0};projects=projects.filter(x=>!x.sample);projects.unshift(p);cur=p;view=0;save();renderAll();$("#pf_name")?.focus()}
+async function delProject(){const p=P();projects=projects.filter(x=>x!==p);if(store.mode==="db"){try{await store.col.doc(p.id).delete()}catch{}}else saveLocal();if(!projects.length)projects=[clone(SAMPLE)];cur=projects[0];view=cur.sel??0;renderAll()}
+async function importFile(f){if(!f)return;try{const o=JSON.parse(await f.text());if(!o||typeof o!=="object"||!o.profile||!o.steps)throw 0;const p={id:"p"+Date.now().toString(36),name:String(o.name||o.profile.name||"Внесен проект"),profile:o.profile,steps:o.steps,sel:0};projects=projects.filter(x=>!x.sample);projects.unshift(p);cur=p;view=0;save();renderAll()}catch{stMsg("Файлът не е валидно резервно копие.",true)}}
+function confirmBox(t,p,ok){$("#dlgT").textContent=t;$("#dlgP").textContent=p;const d=$("#dlg");d.hidden=false;$("#dlgOk").focus();$("#dlgOk").onclick=()=>{d.hidden=true;ok()};$("#dlgNo").onclick=()=>{d.hidden=true}}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#dlg").hidden=true;if(e.target.matches("input,textarea,select"))return;if(e.key==="ArrowRight")select(view+1);if(e.key==="ArrowLeft")select(view-1)});
+
+const LKEY="fpc.projects.v1";
+function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(projects.filter(p=>!p.sample)))}catch{}}
+function loadLocal(){try{const a=JSON.parse(localStorage.getItem(LKEY)||"[]");return Array.isArray(a)?a.filter(p=>p&&p.id&&p.profile&&p.steps):[]}catch{return[]}}
+function save(p=P()){if(p.sample)return;p.updated=Date.now();
+ if(store.mode==="db"){clearTimeout(saveTimers[p.id]);saveTimers[p.id]=setTimeout(()=>{const data=clone(p);saveChain[p.id]=(saveChain[p.id]||Promise.resolve()).then(()=>store.col.doc(p.id).set(data)).catch(()=>{$("#storeNote").textContent="Последното запазване не мина. Провери връзката; промените са още на екрана."})},900)}
+ else if(store.mode==="local"){saveLocal()}}
+function useProjects(list){list.sort((a,b)=>(b.updated||0)-(a.updated||0));projects=list.length?list:[clone(SAMPLE)];cur=projects.find(p=>p.id===cur.id)||projects[0];view=cur.sel??0;renderAll()}
+
+async function initStore(){
+ const C=window.claude;let done=false;
+ const goLocal=why=>{if(done)return;done=true;store.mode="local";$("#storeNote").textContent=why;const l=loadLocal();if(!P().sample&&!l.some(p=>p.id===P().id))l.push(P());if(l.length)useProjects(l);saveLocal()};
+ if(!C){sampleKnown=true;showAi();goLocal("Проектите се пазят в този браузър. Ползвай „Резервно копие“ от „Цялата кампания“, за да не ги загубиш.");return}
+ C.use("sample").then(s=>{sample=s;sampleKnown=true;if(view>=1&&view<=11)showAi()});
+ C.use("downloads").then(d=>{downloads=d;if(view===12)renderMain()});
+ const timer=setTimeout(()=>goLocal("Не успях да стигна до запазените проекти. Засега пазя в този браузър; презареди страницата по-късно."),12000);
+ try{const[db,user]=await Promise.all([C.use("db"),C.use("user")]);
+  if(done)return;if(!db||!user){clearTimeout(timer);goLocal("Проектите се пазят в този браузър. Влез в Claude, за да се пазят в акаунта ти.");return}
+  const uid=await user.id();const col=db.collection("data/users/"+uid);
+  let unsub=null;unsub=col.onSnapshot(snap=>{if(done)return;if(snap.metadata?.fromCache)return;done=true;clearTimeout(timer);setTimeout(()=>{try{unsub&&unsub()}catch{}},0);store={mode:"db",col};
+   const list=snap.docs.map(d=>{const o=clone(d.data());o.id=o.id||d.id;return o}).filter(p=>p.profile&&p.steps);
+   const local=loadLocal().filter(l=>!list.some(p=>p.id===l.id));
+   if(local.length){local.forEach(p=>col.doc(p.id).set(p).catch(()=>{}));list.push(...local)}
+   if(!P().sample&&!list.some(p=>p.id===P().id)){list.push(P());col.doc(P().id).set(clone(P())).catch(()=>{})}
+   useProjects(list);$("#storeNote").textContent="Проектите се пазят в твоя Claude акаунт и само ти ги виждаш."},
+   ()=>{clearTimeout(timer);goLocal("Не успях да заредя запазените проекти. Засега пазя в този браузър.")})}
+ catch{clearTimeout(timer);goLocal("Не успях да заредя запазените проекти. Засега пазя в този браузър.")}}
+
+function start(){renderAll();initStore()}
+start();
+}
+</script>
+</body>
+</html>
